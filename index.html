@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Калькулятор фасадов</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container { max-width: 420px; margin: 0 auto; }
+        .header { text-align: center; padding: 16px 0 20px; }
+        .header h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+        .header p { font-size: 13px; color: #6b7280; margin-top: 4px; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: #374151; }
+        .option-group { display: flex; flex-direction: column; gap: 8px; }
+        .option-btn {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 12px;
+            background: white; cursor: pointer; transition: all 0.2s;
+            font-size: 15px; color: #1a1a2e;
+        }
+        .option-btn:hover { border-color: #d1d5db; }
+        .option-btn.selected { border-color: #2563eb; background: #eff6ff; }
+        .option-btn .price-tag { margin-left: auto; font-size: 13px; color: #6b7280; font-weight: 500; }
+        .option-btn .icon { font-size: 20px; width: 28px; text-align: center; }
+        .option-btn input[type="radio"] { display: none; }
+        .sub-options { display: none; margin-top: 10px; padding: 12px; background: #f9fafb; border-radius: 10px; }
+        .sub-options.show { display: block; }
+        .sub-options label { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+        .sub-options input[type="radio"] { accent-color: #2563eb; }
+        .input-group { margin-top: 12px; }
+        .input-group label { display: block; font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+        .input-group input {
+            width: 100%; padding: 12px 14px; border: 2px solid #e5e7eb; border-radius: 10px;
+            font-size: 16px; outline: none; transition: border 0.2s;
+        }
+        .input-group input:focus { border-color: #2563eb; }
+        .calc-btn {
+            width: 100%; padding: 14px; background: #2563eb; color: white;
+            border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: background 0.2s; margin-top: 16px;
+        }
+        .calc-btn:hover { background: #1d4ed8; }
+        .calc-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+        .result-card { display: none; }
+        .result-card.show { display: block; }
+        .result-item {
+            display: flex; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px;
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-item .label { color: #6b7280; }
+        .result-item .value { font-weight: 600; color: #1a1a2e; }
+        .result-total {
+            display: flex; justify-content: space-between;
+            padding: 14px 0 0; margin-top: 10px;
+            border-top: 2px solid #e5e7eb; font-size: 18px; font-weight: 700;
+        }
+        .result-total .total-label { color: #1a1a2e; }
+        .result-total .total-value { color: #2563eb; }
+        .footer { text-align: center; padding: 20px 0 10px; font-size: 11px; color: #9ca3af; }
+        .material-hint { font-size: 12px; color: #9ca3af; margin-top: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ Калькулятор фасадов</h1>
+            <p>Рассчитайте стоимость работ под ключ</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Выберите тип фасада</div>
+            <div class="option-group" id="workTypeGroup">
+                <div class="option-btn" data-value="koroed">
+                    <span class="icon">🏛️</span><span>Короед</span>
+                    <span class="price-tag">от 1 500 ₽/м²</span>
+                </div>
+                <div class="sub-options sub-koroed">
+                    <label><input type="radio" name="koroedSub" value="bez-utep"> Без утепления — 1 500 ₽/м²</label>
+                    <label><input type="radio" name="koroedSub" value="s-utep"> С утеплением — 2 500 ₽/м²</label>
+                </div>
+
+                <div class="option-btn" data-value="vinyl">
+                    <span class="icon">🧱</span><span>Сайдинг виниловый</span>
+                    <span class="price-tag">от 2 200 ₽/м²</span>
+                </div>
+                <div class="sub-options sub-vinyl">
+                    <label><input type="radio" name="vinylSub" value="bez-utep"> Без утепления — 2 200 ₽/м²</label>
+                    <label><input type="radio" name="vinylSub" value="s-utep"> С утеплением — 2 500 ₽/м²</label>
+                </div>
+
+                <div class="option-btn" data-value="metal">
+                    <span class="icon">⚙️</span><span>Сайдинг металлический</span>
+                    <span class="price-tag">3 700 ₽/м²</span>
+                </div>
+
+                <div class="option-btn" data-value="stone">
+                    <span class="icon">🪨</span><span>Природный камень</span>
+                    <span class="price-tag">4 500 ₽/м²</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Площадь работ</div>
+            <div class="input-group">
+                <label>Площадь фасада (м²)</label>
+                <input type="number" id="areaInput" placeholder="Например: 120" min="1" step="1">
+            </div>
+        </div>
+
+        <button class="calc-btn" id="calcBtn" disabled>Рассчитать стоимость</button>
+
+        <div class="card result-card" id="resultCard">
+            <div class="card-title">Результат расчёта</div>
+            <div id="resultDetails"></div>
+            <div class="result-total">
+                <span class="total-label">Итого работа</span>
+                <span class="total-value" id="totalValue">0 ₽</span>
+            </div>
+        </div>
+
+        <div class="material-hint">* Цены указаны за работу под ключ. Материалы рассчитываются отдельно.</div>
+        <div class="footer">Расчётный сервис © 2026</div>
+    </div>
+
+    <script>
+        const prices = {
+            koroed: { base: 1500, name: 'Короед' },
+            vinyl: { base: 2200, name: 'Сайдинг виниловый' },
+            metal: { base: 3700, name: 'Сайдинг металлический' },
+            stone: { base: 4500, name: 'Природный камень' }
+        };
+
+        let selectedType = null;
+        let selectedSub = null;
+
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const subOptions = document.querySelectorAll('.sub-options');
+        const areaInput = document.getElementById('areaInput');
+        const calcBtn = document.getElementById('calcBtn');
+        const resultCard = document.getElementById('resultCard');
+        const resultDetails = document.getElementById('resultDetails');
+        const totalValue = document.getElementById('totalValue');
+
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const value = btn.dataset.value;
+                optionBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                subOptions.forEach(s => s.classList.remove('show'));
+
+                if (value === 'koroed') {
+                    document.querySelector('.sub-koroed').classList.add('show');
+                    selectedType = 'koroed'; selectedSub = null;
+                } else if (value === 'vinyl') {
+                    document.querySelector('.sub-vinyl').classList.add('show');
+                    selectedType = 'vinyl'; selectedSub = null;
+                } else if (value === 'metal') { selectedType = 'metal'; selectedSub = null; }
+                else if (value === 'stone') { selectedType = 'stone'; selectedSub = null; }
+                updateButton();
+            });
+        });
+
+        document.querySelectorAll('.sub-options input').forEach(input => {
+            input.addEventListener('change', () => { selectedSub = input.value; updateButton(); });
+        });
+
+        areaInput.addEventListener('input', updateButton);
+
+        function updateButton() {
+            const area = parseFloat(areaInput.value);
+            if (selectedType && area > 0) {
+                if ((selectedType === 'koroed' || selectedType === 'vinyl') && !selectedSub) {
+                    calcBtn.disabled = true; return;
+                }
+                calcBtn.disabled = false;
+            } else { calcBtn.disabled = true; }
+        }
+
+        calcBtn.addEventListener('click', () => {
+            const area = parseFloat(areaInput.value);
+            if (!area || isNaN(area)) return;
+
+            let pricePerM2, label;
+            if (selectedType === 'koroed') {
+                pricePerM2 = selectedSub === 's-utep' ? 2500 : 1500;
+                label = 'Короед ' + (selectedSub === 's-utep' ? '(с утеплением)' : '(без утепления)');
+            } else if (selectedType === 'vinyl') {
+                pricePerM2 = selectedSub === 's-utep' ? 2500 : 2200;
+                label = 'Сайдинг виниловый ' + (selectedSub === 's-utep' ? '(с утеплением)' : '(без утепления)');
+            } else if (selectedType === 'metal') { pricePerM2 = 3700; label = 'Сайдинг металлический (под ключ)'; }
+            else { pricePerM2 = 4500; label = 'Природный камень (под ключ)'; }
+
+            const total = area * pricePerM2;
+            resultDetails.innerHTML = `
+                <div class="result-item"><span class="label">Тип работ</span><span class="value">${label}</span></div>
+                <div class="result-item"><span class="label">Площадь</span><span class="value">${area} м²</span></div>
+                <div class="result-item"><span class="label">Цена за м²</span><span class="value">${pricePerM2.toLocaleString('ru-RU')} ₽</span></div>
+            `;
+            totalValue.textContent = total.toLocaleString('ru-RU') + ' ₽';
+            resultCard.classList.add('show');
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+    </script>
+</body>
+</html>
